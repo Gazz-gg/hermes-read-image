@@ -1,20 +1,36 @@
 # read-image for Hermes Agent
 
-One tool, `read_image`: open a local image file and put it in the running model's own vision, the way a file is read. Every other agent harness has one (Claude Code's Read, Codex, Pi). Hermes only has `vision_analyze`, which often hands the image to a second "describer" model instead.
+One image tool. The plugin replaces Hermes's built-in `vision_analyze`, with the same name and the same arguments, so that **a model that can see looks at the image with its own eyes**, and **a text-only model gets a written description**. There is one tool, and the model has no choice to get wrong.
+
+## Why
+
+Every other agent harness reads an image directly (Claude Code's Read, Codex, Pi). In Hermes, `vision_analyze` depends on configuration:
+
+- with an `auxiliary.vision` backend set, every image is described by that second model, even for a model that can see;
+- with `agent.image_input_mode: native`, a text-only model gets "Answer using built-in vision" and no image, which pushes it to guess.
+
+A second tool next to `vision_analyze` does not solve this: both promise "you will see the image", and models pick the built-in one.
 
 ## What it does
 
-The tool reads the file, resizes it with Pillow only when it is too big (over 3.5 MB or 2048 px on its long edge), and returns it in Hermes's own multimodal tool-result envelope. Hermes then decides with the model that is really running, fallback included:
+For a local image file, the tool:
 
-- **a model that can see** gets the pixels and looks at them itself, with no second model and no description;
-- **a text-only model** gets a plain message: no image reached it, so it should not guess or look for the content elsewhere, and it should call `vision_analyze` for a description or say it cannot see.
+1. reads the file, resizing it with Pillow only when it is over 3.5 MB or 2048 px on its long edge;
+2. asks the built-in describer (your `auxiliary.vision` model) for a description;
+3. returns both in Hermes's own multimodal tool-result envelope: the image as content, and the description as `text_summary`.
 
-The plugin contains no routing logic and uses no Hermes internals, only the public plugin API (`ctx.register_tool`). A Hermes update does not erase it.
+Hermes then decides with the model that is really running, fallback included. A model that can see gets the pixels. A text-only model gets "You cannot see images, so a vision model described it for you:" followed by the description.
 
-## Proven on Hermes v1.0.5 (2026-12-17)
+Remote URLs, `data:` URLs and crops (`region`) go to the built-in tool unchanged.
 
-- Nemotron 3.5 Super VL on Kilo Code: `read_image` ran in 0.00 s, and the model described the screenshot from its own vision. The provider billed one image, and no auxiliary vision call was made.
-- Solar Mini 4.5 on Nous (text-only): the model said that read_image could not show it the image, then called `vision_analyze` and answered from that description. It did not invent anything.
+The cost: the description is computed on every call, even when the model can see and does not use it. That is one call to your auxiliary vision model.
+
+## Requirements
+
+- Hermes Agent 1.0 or later.
+- `agent.image_input_mode: auto` (the default) and an `auxiliary.vision` model, used for the description half.
+- The `tools.override` capability granted to this plugin, since replacing a built-in tool needs your consent. Without it, Hermes refuses the override and the built-in `vision_analyze` stays.
+- Pillow is optional: without it, images over 3.5 MB are refused instead of resized.
 
 ## Install
 
@@ -22,23 +38,10 @@ The plugin contains no routing logic and uses no Hermes internals, only the publ
 hermes plugins install Gazz-gg/hermes-read-image --enable
 ```
 
-Add `-p <profile>` before `plugins` for each Hermes profile that should have the tool. It appears in the next session. Update later with `hermes plugins update read-image`.
+Then grant `tools.override` to `read-image` when Hermes asks. If it does not ask, set `plugins.entries.read-image.allow_tool_override: true` in the profile's `config.yaml`. Check with `hermes plugins capabilities read-image`. Repeat with `-p <profile>` for each Hermes profile. The tool takes effect in the next session.
 
-Requires Hermes Agent 1.0 or later. Pillow is optional: without it, images over 3.5 MB are refused instead of resized.
-
-### Develop
-
-Clone this repository, then link the folder to `<HERMES_HOME>/plugins/read-image` (or `profiles/<name>/plugins/read-image`) and run `hermes plugins enable read-image`. Every linked profile picks up an edit in the next session.
-
-## Why not `vision_analyze`
-
-With an `auxiliary.vision` backend configured, `vision_analyze` describes every image through that second model, even for a model that can see. With `agent.image_input_mode: native`, a text-only model gets "Answer using built-in vision" and no image, which pushes it to guess. `read_image` leaves `vision_analyze` in place for what it does well, describing an image for a model that cannot see, and gives a model that can see its own eyes.
+Update later with `hermes plugins update read-image`.
 
 ## License
 
 MIT.
-
-## Files
-
-- `__init__.py`: the tool and its registration.
-- `plugin.yaml`: the manifest.

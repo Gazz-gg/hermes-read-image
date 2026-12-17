@@ -1,15 +1,17 @@
 name: read-image
 label: Read Image
 kind: standalone
-version: 0.1.1
+version: 0.2.0
 author: Gazz
 homepage: https://github.com/Gazz-gg/hermes-read-image
 license: MIT
 description: >
-  One tool, read_image: opens a local image file and puts it in the running model's own vision, the way a
-  file is read. Hermes passes the pixels to a model that can see; a text-only model gets a plain message
-  that no image reached it, and is pointed to vision_analyze. No routing logic, no Hermes internals.
+  One image tool. Replaces the built-in vision_analyze (same name and arguments) so a model that can see
+  gets the image itself and looks with its own eyes, while a text-only model gets the built-in describer's
+  text. Hermes picks per running model, fallback included. Needs the tools.override capability.
 requires_hermes: ">=1.0.0"
+capabilities:
+  - tools.override
 provides_tools:
-  - read_image
+  - vision_analyze
 provides_hooks: []
