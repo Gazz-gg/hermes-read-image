@@ -25,12 +25,13 @@ FORMATS = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
 SCHEMA = {
     "name": "read_image",
     "description": (
-        "Open a local image file (PNG, JPEG, WEBP, GIF, BMP) and put it in your own context, so you look "
-        "at it with your built-in vision, the way you read a text file. Use it for screenshots, renders, "
-        "photos and reference images. If you cannot see images, the result says so and no image reaches "
-        "you: then call vision_analyze on the same path for a text description, or tell the user you "
-        "cannot see it. Never describe an image you did not receive, and never look for its content "
-        "elsewhere on the machine."),
+        "THE tool to look at a local image file (PNG, JPEG, WEBP, GIF, BMP): call it FIRST, before "
+        "vision_analyze, whenever you are asked what an image shows or need to check a screenshot, render, "
+        "photo or reference image. It puts the image in your own context so you see it with your built-in "
+        "vision, the way you read a text file, with no second model in between. Use vision_analyze only "
+        "when this tool tells you that no image reached you (a model that cannot see), or for a remote URL. "
+        "Never describe an image you did not receive, and never look for its content elsewhere on the "
+        "machine."),
     "parameters": {
         "type": "object",
         "properties": {"path": {"type": "string", "description": "Absolute path of the image file."}},

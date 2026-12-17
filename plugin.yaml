@@ -1,7 +1,7 @@
 name: read-image
 label: Read Image
 kind: standalone
-version: 0.1.0
+version: 0.1.1
 author: Gazz
 homepage: https://github.com/Gazz-gg/hermes-read-image
 license: MIT
