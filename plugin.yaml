@@ -1,14 +1,14 @@
 name: read-image
 label: Read Image
 kind: standalone
-version: 0.2.0
+version: 0.3.0
 author: Gazz
 homepage: https://github.com/Gazz-gg/hermes-read-image
 license: MIT
 description: >
-  One image tool. Replaces the built-in vision_analyze (same name and arguments) so a model that can see
-  gets the image itself and looks with its own eyes, while a text-only model gets the built-in describer's
-  text. Hermes picks per running model, fallback included. Needs the tools.override capability.
+  One image tool. Replaces the built-in vision_analyze so a model that can see gets the image itself and no
+  other model is called. A text-only model is told so and calls again with ask_vision_model: true; only then
+  a vision model writes a description. Crops are cut locally. Needs the tools.override capability.
 requires_hermes: ">=1.0.0"
 capabilities:
   - tools.override

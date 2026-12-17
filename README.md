@@ -1,6 +1,6 @@
 # read-image for Hermes Agent
 
-One image tool. The plugin replaces Hermes's built-in `vision_analyze`, with the same name and the same arguments, so that **a model that can see looks at the image with its own eyes**, and **a text-only model gets a written description**. There is one tool, and the model has no choice to get wrong.
+One image tool. The plugin replaces Hermes's built-in `vision_analyze` under the same name. **A model that can see looks at the image with its own eyes, and no other model is called.** A text-only model is told it cannot see, and gets a written description only when it asks for one. There is one tool, and the model has no choice to get wrong.
 
 ## Why
 
@@ -13,22 +13,23 @@ A second tool next to `vision_analyze` does not solve this: both promise "you wi
 
 ## What it does
 
-For a local image file, the tool:
+For a local image file, the tool reads the file, crops it if `region` is given, and resizes it with Pillow only when it is over 3.5 MB or 2048 px on its long edge. It returns the image in Hermes's own multimodal tool-result envelope. **No other model is called.**
 
-1. reads the file, resizing it with Pillow only when it is over 3.5 MB or 2048 px on its long edge;
-2. asks the built-in describer (your `auxiliary.vision` model) for a description;
-3. returns both in Hermes's own multimodal tool-result envelope: the image as content, and the description as `text_summary`.
+Hermes then decides with the model that is really running, fallback included:
 
-Hermes then decides with the model that is really running, fallback included. A model that can see gets the pixels. A text-only model gets "You cannot see images, so a vision model described it for you:" followed by the description.
+- **a model that can see** gets the pixels and answers from them;
+- **a text-only model** gets this message instead: "No image reached you: this model cannot see images. Call vision_analyze again with the same image_url and ask_vision_model set to true". That second call, and only that one, sends the image to your `auxiliary.vision` model, and its description comes back.
 
-Remote URLs, `data:` URLs and crops (`region`) go to the built-in tool unchanged.
+`ask_vision_model` is the only new argument. Its description says to set it only after being told that no image arrived.
 
-The cost: the description is computed on every call, even when the model can see and does not use it. That is one call to your auxiliary vision model.
+Web URLs and `data:` URLs go to the built-in tool unchanged.
+
+Checked on Hermes v1.0.5 with a question that names no tool. Nemotron 3.5 Super VL and Nemotron 3 Nano Omni each made one call, never set `ask_vision_model`, and triggered no auxiliary vision call. Solar Mini 4.5 (text-only) made the plain call, then a second one with `ask_vision_model: true`, and said that the description came from a vision model.
 
 ## Requirements
 
 - Hermes Agent 1.0 or later.
-- `agent.image_input_mode: auto` (the default) and an `auxiliary.vision` model, used for the description half.
+- `agent.image_input_mode: auto` (the default) and an `auxiliary.vision` model, used only when a text-only model asks for a description.
 - The `tools.override` capability granted to this plugin, since replacing a built-in tool needs your consent. Without it, Hermes refuses the override and the built-in `vision_analyze` stays.
 - Pillow is optional: without it, images over 3.5 MB are refused instead of resized.
 
