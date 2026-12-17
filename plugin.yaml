@@ -1,0 +1,13 @@
+name: read-image
+label: Read Image
+kind: standalone
+version: 0.1.0
+author: Gazz
+description: >
+  One tool, read_image: opens a local image file and puts it in the running model's own vision, the way a
+  file is read. Hermes passes the pixels to a model that can see; a text-only model gets a plain message
+  that no image reached it, and is pointed to vision_analyze. No routing logic, no Hermes internals.
+requires_hermes: ">=1.0.0"
+provides_tools:
+  - read_image
+provides_hooks: []
