@@ -18,13 +18,25 @@ The plugin contains no routing logic and uses no Hermes internals, only the publ
 
 ## Install
 
-Copy or link this folder to `<HERMES_HOME>/plugins/read-image` (`%LOCALAPPDATA%/hermes/plugins/` on Windows, `~/.hermes/plugins/` elsewhere, or `profiles/<name>/plugins/` for a profile), then:
-
 ```
-hermes plugins enable read-image          # add -p <profile> for another profile
+hermes plugins install Gazz-gg/hermes-read-image --enable
 ```
 
-The tool shows up in the next session.
+Add `-p <profile>` before `plugins` for each Hermes profile that should have the tool. It appears in the next session. Update later with `hermes plugins update read-image`.
+
+Requires Hermes Agent 1.0 or later. Pillow is optional: without it, images over 3.5 MB are refused instead of resized.
+
+### Develop
+
+Clone this repository, then link the folder to `<HERMES_HOME>/plugins/read-image` (or `profiles/<name>/plugins/read-image`) and run `hermes plugins enable read-image`. Every linked profile picks up an edit in the next session.
+
+## Why not `vision_analyze`
+
+With an `auxiliary.vision` backend configured, `vision_analyze` describes every image through that second model, even for a model that can see. With `agent.image_input_mode: native`, a text-only model gets "Answer using built-in vision" and no image, which pushes it to guess. `read_image` leaves `vision_analyze` in place for what it does well, describing an image for a model that cannot see, and gives a model that can see its own eyes.
+
+## License
+
+MIT.
 
 ## Files
 

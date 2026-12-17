@@ -3,6 +3,8 @@ label: Read Image
 kind: standalone
 version: 0.1.0
 author: Gazz
+homepage: https://github.com/Gazz-gg/hermes-read-image
+license: MIT
 description: >
   One tool, read_image: opens a local image file and puts it in the running model's own vision, the way a
   file is read. Hermes passes the pixels to a model that can see; a text-only model gets a plain message
